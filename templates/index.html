@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rising Waters: Flood Prediction Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-brand-custom { font-weight: 700; color: #1e3a8a !important; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn-primary { background-color: #1e3a8a; border: none; }
+        .btn-primary:hover { background-color: #152c6f; }
+        .history-table th { background-color: #e2e8f0; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light bg-white border-bottom py-3 mb-4">
+        <div class="container">
+            <span class="navbar-brand navbar-brand-custom fs-4">🌊 Rising Waters: Flood Prediction System</span>
+            <span class="badge bg-secondary">System Status: Active</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 mb-4">
+                <div class="card p-4">
+                    <h4 class="mb-3 text-dark fw-bold">Meteorological Input Form</h4>
+                    <hr>
+                    <form action="/predict" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Annual Rainfall (mm)</label>
+                            <input type="number" step="any" name="annual_rainfall" class="form-control" placeholder="e.g., 2500" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Cloud Visibility (km)</label>
+                            <input type="number" step="any" name="cloud_visibility" class="form-control" placeholder="e.g., 4.5" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Seasonal Monsoon Rainfall (mm)</label>
+                            <input type="number" step="any" name="seasonal_rainfall" class="form-control" placeholder="e.g., 1600" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Generate Prediction</button>
+                    </form>
+
+                    {% if prediction_text %}
+                    <div class="mt-4 alert alert-{{ alert_class }} text-center" role="alert">
+                        <h4 class="alert-heading fw-bold m-0">{{ prediction_text }}</h4>
+                        <p class="mb-0 mt-1 fw-semibold">{{ probability }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if error %}
+                    <div class="mt-4 alert alert-danger text-center" role="alert">{{ error }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="card p-4">
+                    <h4 class="mb-3 text-dark fw-bold">Prediction History (Past Metrics Evaluated)</h4>
+                    <hr>
+                    <div class="table-responsive">
+                        <table class="table table-hover history-table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Annual (mm)</th>
+                                    <th>Visibility (km)</th>
+                                    <th>Seasonal (mm)</th>
+                                    <th>Risk Classification</th>
+                                    <th>Probability</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if history %}
+                                    {% for item in history %}
+                                    <tr>
+                                        <td>{{ item.annual }}</td>
+                                        <td>{{ item.visibility }}</td>
+                                        <td>{{ item.seasonal }}</td>
+                                        <td><span class="badge bg-{{ item.style }}">{{ item.result }}</span></td>
+                                        <td class="fw-bold">{{ item.prob }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">No parameters evaluated yet in this live session.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
